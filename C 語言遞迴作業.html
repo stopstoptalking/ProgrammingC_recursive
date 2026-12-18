@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>C 語言遞迴作業</title>
+<meta name="claude:search" content="An interactive teaching page for a C programming recursion assignment, Students read the four-step assignment flow, step through a Fibonacci f(6) call tree linked to clickable code lines, then spin a four-part wheel to draw one of four recursion problems (stairs, Tower of Hanoi, crystal growth, printing digits) with a copyable AI prompt and teaching-assistant review notes. Clean white layout with blue, orange, red and green accents and a slide-out sidebar menu.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#F8FAFC,#0B1220);--card:light-dark(#FFFFFF,#111A2E);--ink:light-dark(#1E293B,#E2E8F0);--muted:light-dark(#64748B,#94A3B8);--line:light-dark(#E2E8F0,#24324A);--soft:light-dark(#F1F5F9,#172238);
+  --b:#3B82F6;--o:#F97316;--r:#EF4444;--g:#10B981;--bt:light-dark(#EFF6FF,#132A4D);--ot:light-dark(#FFF7ED,#3A2410);--rt:light-dark(#FEF2F2,#3A1518);--gt:light-dark(#ECFDF5,#0F3328);
+  --mono:ui-monospace,"SFMono-Regular",Menlo,Consolas,"Noto Sans TC",monospace}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC",system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere;font-family:var(--mono)}
+button{font-family:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--b);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px}
+.card-h{display:flex;align-items:center;gap:8px;padding:7px 12px;border-bottom:1px solid var(--line);font-size:14px;font-weight:700}
+.card-h .sub{font-weight:400;font-size:12.5px;color:var(--muted)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header.top{position:sticky;top:0;z-index:60;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top-in{display:flex;align-items:center;gap:12px;padding:10px 20px;max-width:1240px;margin:0 auto}
+.top-in h1{margin:0;font-size:18px;line-height:1.3;font-weight:900}
+.hamb{margin-left:auto;flex:none;width:44px;height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);display:grid;place-content:center;gap:5px;padding:0}
+.hamb span{display:block;width:20px;height:2px;background:var(--ink);border-radius:2px;transition:transform .25s,opacity .2s}
+.hamb.open span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+.hamb.open span:nth-child(2){opacity:0}
+.hamb.open span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+.scrim{position:fixed;inset:0;background:rgba(15,23,42,.35);opacity:0;pointer-events:none;transition:opacity .3s;z-index:65}
+.scrim.open{opacity:1;pointer-events:auto}
+.sidebar{position:fixed;left:0;top:0;bottom:0;width:min(310px,84vw);background:var(--card);border-right:1px solid var(--line);z-index:70;transform:translateX(-102%);transition:transform .3s ease;overflow-y:auto;padding:14px 0 24px;box-shadow:8px 0 30px rgba(15,23,42,.14)}
+.sidebar.open{transform:none}
+.sb-head{padding:4px 18px 8px;font-size:13px;color:var(--muted);font-weight:700}
+.sb-nav button{display:block;width:100%;text-align:left;background:none;border:0;border-left:3px solid transparent;min-height:40px}
+.sb-ch{padding:10px 18px 6px;font-size:15px;font-weight:800;margin-top:6px}
+.sb-item{padding:7px 18px 7px 32px;font-size:14px;color:var(--muted)!important}
+.sb-nav button:hover{background:var(--soft)}
+.sb-nav button.on{border-left-color:var(--ink);background:var(--soft)}
+.sb-item.on{color:var(--ink)!important;font-weight:700}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;padding:14px 18px 0;margin-top:12px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+@media(max-width:640px){.top-in{padding:8px 14px}.top-in h1{font-size:15px}}
+</style>
+<header class="top">
+  <div class="top-in">
+    <div>
+      <h1>C 語言遞迴作業</h1>
+    </div>
+    <button class="hamb" id="hamb" aria-label="開啟導覽選單" aria-expanded="false" aria-controls="sidebar"><span></span><span></span><span></span></button>
+  </div>
+</header>
+<div class="scrim" id="scrim"></div>
+<aside class="sidebar" id="sidebar" aria-label="導覽" aria-hidden="true">
+  <div class="sb-head">導覽</div>
+  <nav class="sb-nav" id="sbNav"></nav>
+  <div class="legend">
+    <span><i style="background:var(--b)"></i>結構、流程</span>
+    <span><i style="background:var(--o)"></i>召喚分身（遞迴呼叫）</span>
+    <span><i style="background:var(--r)"></i>煞車點（Base Case）</span>
+    <span><i style="background:var(--g)"></i>完成</span>
+  </div>
+</aside>
+
+<main class="wrap">
+
+<!-- ===== 第一章 ===== -->
+<style>
+.panel{display:none;padding:18px 0 48px}
+.panel.active{display:block;animation:fade .3s ease}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+h2{font-size:clamp(24px,3.4vw,34px);line-height:1.15;margin:4px 0 6px;font-weight:900}
+.lead{margin:0 0 16px;color:var(--muted);max-width:70ch}
+h3{font-size:17px;margin:26px 0 10px;font-weight:800}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;counter-reset:s;padding:0;margin:0;list-style:none}
+.steps li{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 14px 14px;position:relative}
+.steps li b{display:flex;align-items:center;gap:9px;font-size:15.5px;margin-bottom:4px}
+.steps li b::before{counter-increment:s;content:counter(s);flex:none;width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--card);display:grid;place-items:center;font-size:13px}
+.steps li p{margin:0;font-size:14.5px;color:var(--muted)}
+.steps li p em{font-style:normal;color:var(--ink);font-weight:700}
+.steps li:nth-child(3) b::before{background:var(--o)}
+.steps li:nth-child(4) b::before{background:var(--r)}
+@media(max-width:960px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.steps{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="panel active" id="panel-1">
+  <h2>示範：費波那契示範</h2>
+  <p class="lead">這次作業是你在助教面前，用我指定的 prompt，叫 AI 幫你寫程式，但你要看著程式解釋並畫出流程圖。</p>
+
+  <ol class="steps" id="steps">
+    <li><b>轉輪盤抽籤</b><p>到第二章轉「命運輪盤」，從 4 題裡抽出你的專屬題目。</p></li>
+    <li><b>複製 Prompt 問 AI</b><p>用網頁提供的專屬 Prompt 讓 AI 寫出 C 語言遞迴程式，<em>規定 AI 只給程式碼、不給解釋</em>。</p></li>
+    <li><b>手繪遞迴流程／分支圖</b><p>看著 AI 的程式碼，<em>自己畫</em>出遞迴呼叫的結構（一條直線或樹狀），<em>n 由助教現場指定</em>。</p></li>
+    <li><b>口頭解釋對應步驟</b><p>向助教說明哪一行是<em>煞車點（Base Case）</em>、哪一行是<em>遞迴步驟（Recursive Case）</em>，以及每一層對應到圖上的哪裡。</p></li>
+  </ol>
+
+<style>
+.demo{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:12px;align-items:start}
+@media(max-width:900px){.demo{grid-template-columns:minmax(0,1fr)}}
+.code-h{display:flex;align-items:flex-end;flex-wrap:wrap;gap:4px 8px;padding:7px 8px 0 12px;border-bottom:1px solid var(--line);position:relative}
+.code-h b{font-size:14px;padding-bottom:7px}
+.dbg{margin-left:auto;display:flex;align-items:center;gap:1px;background:var(--soft);border:1px solid var(--line);border-bottom:0;border-radius:6px 6px 0 0;padding:2px 3px}
+.dbg button{border:0;background:none;border-radius:4px;padding:0 9px;min-height:30px;font-size:13px}
+.dbg button:hover:not(:disabled){background:color-mix(in srgb,var(--ink) 9%,transparent)}
+.dbg button:disabled{opacity:.35;cursor:not-allowed}
+.dbg .d-reset{color:var(--r)}.dbg .d-next{color:var(--b);font-weight:800}.dbg .d-auto{color:var(--g)}
+.dbg .cnt{font-size:12px;color:var(--muted);padding:0 6px 0 8px;margin-left:3px;border-left:1px solid var(--line);white-space:nowrap}
+.code-h .bar{position:absolute;left:0;right:0;bottom:-1px;height:2px}
+.code-h .bar i{display:block;height:100%;width:0;background:var(--b);transition:width .3s}
+.code{font:14px/1.75 var(--mono);padding:8px 0;margin:0;overflow-x:auto}
+.ln{display:flex;width:100%;border:0;background:none;text-align:left;padding:0 12px 0 0;border-left:3px solid transparent;white-space:pre;font:inherit;min-height:28px;align-items:center}
+.ln:hover{background:var(--soft)}
+.ln .src{white-space:pre}
+.ln .no{flex:none;width:34px;text-align:right;padding-right:12px;color:var(--muted);opacity:.6;user-select:none}
+.ln.hl-base{background:var(--rt);border-left-color:var(--r)}
+.ln.hl-rec{background:var(--ot);border-left-color:var(--o)}
+.ln.hl-run{background:var(--bt);border-left-color:var(--b)}
+.k{color:light-dark(#7C3AED,#C4B5FD)}.t{color:light-dark(#2563EB,#93C5FD)}.c{color:var(--muted);font-style:italic}.nm{color:light-dark(#B45309,#FCD34D)}.fn{color:light-dark(#0F766E,#5EEAD4)}
+.hint{display:flex;flex-wrap:wrap;gap:6px;padding:10px 12px 12px;border-top:1px solid var(--line)}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:4px 12px;font-size:13px;min-height:34px}
+.chip.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.chip.base{border-color:color-mix(in srgb,var(--r) 50%,var(--line));color:var(--r)}
+.chip.rec{border-color:color-mix(in srgb,var(--o) 50%,var(--line));color:light-dark(#C2410C,var(--o))}
+.chip.base.on{background:var(--r);color:#fff;border-color:var(--r)}
+.chip.rec.on{background:var(--o);color:#fff;border-color:var(--o)}
+.tree-wrap{overflow-x:auto}
+#tree{display:block;width:100%;min-width:620px;height:auto}
+#tree .e{stroke:color-mix(in srgb,var(--b) 45%,var(--line));stroke-width:1.6;fill:none;transition:stroke .25s,opacity .25s}
+#tree .nd rect{fill:var(--card);stroke:var(--b);stroke-width:1.6;transition:all .25s}
+#tree .nd.leaf rect{stroke:var(--r)}
+#tree .nd text{fill:var(--ink);font:700 13px var(--mono);text-anchor:middle}
+#tree .nd .v{font:500 11.5px var(--mono);fill:var(--muted)}
+#tree .nd{cursor:pointer;transition:opacity .25s}
+#tree .dim{opacity:.16}
+#tree .nd.hot-base rect{fill:var(--rt);stroke-width:3}
+#tree .nd.hot-rec rect{fill:var(--ot);stroke:var(--o);stroke-width:2.6}
+#tree .e.hot-rec{stroke:var(--o);stroke-width:2.6}
+#tree .nd.stack rect{fill:var(--bt)}
+#tree .nd.cur rect{stroke:var(--o);stroke-width:3.4}
+#tree .nd.done rect{fill:var(--gt);stroke:var(--g)}
+#tree .nd.done.leaf rect{fill:var(--rt);stroke:var(--r)}
+.facts{display:flex;flex-wrap:wrap;gap:6px 18px;padding:8px 12px 10px;border-top:1px solid var(--line);font-size:13.5px;color:var(--muted)}
+.facts b{color:var(--ink)}
+.bubble-row{display:flex;gap:10px;align-items:flex-start;margin-top:12px}
+.narrator{flex:none;border-radius:999px;background:var(--ink);color:var(--card);padding:0 12px;min-height:34px;display:grid;place-items:center;font-size:13px;font-weight:800;margin-top:5px;white-space:nowrap}
+.blank{display:inline-block;min-width:2.2em;border-bottom:1.5px solid currentColor;margin:0 2px;height:1.1em;vertical-align:-2px}
+.tpl{margin:10px 0 0;padding:10px 14px;border:1px dashed var(--line);border-radius:8px;background:var(--card);font-size:14.5px}
+.tpl b{display:block;font-size:13px;color:var(--muted);margin-bottom:4px}
+.tpl ol,.bubble ol{margin:4px 0 0;padding-left:22px}.tpl li,.bubble li{margin:2px 0}
+.bubble{position:relative;flex:1;background:var(--card);border:1.5px solid var(--ink);border-radius:16px;padding:9px 14px;font-size:15px;min-height:44px}
+.bubble::before{content:"";position:absolute;left:-8.5px;top:14px;width:14px;height:14px;background:var(--card);border-left:1.5px solid var(--ink);border-bottom:1.5px solid var(--ink);transform:rotate(45deg)}
+.bubble.pop{animation:pop .35s ease}
+@keyframes pop{0%{transform:scale(.97);opacity:.5}100%{transform:none;opacity:1}}
+@media(max-width:600px){.bubble-row{flex-direction:column;gap:12px}.bubble::before{left:18px;top:-8.5px;border-bottom:0;border-top:1.5px solid var(--ink)}}
+.bubble .o{color:light-dark(#C2410C,var(--o));font-weight:700}.bubble .r{color:var(--r);font-weight:700}.bubble .g{color:light-dark(#047857,var(--g));font-weight:700}
+</style>
+  <div class="demo" id="demo">
+    <div class="card">
+      <div class="code-h">
+        <b>fibonacci.c</b>
+        <div class="dbg" role="toolbar" aria-label="逐步執行">
+          <button class="d-reset" id="bReset" title="回到全覽">重置</button>
+          <button id="bPrev" title="上一步（←）">上一步</button>
+          <button class="d-next" id="bNext" title="下一步（→）">下一步</button>
+          <button class="d-auto" id="bAuto">自動</button>
+          <span class="cnt" id="cnt">全覽</span>
+        </div>
+        <div class="bar"><i id="bar"></i></div>
+      </div>
+      <div class="code" id="code" role="list" aria-label="程式碼，點任一行可對照右側樹狀圖"></div>
+      <div class="hint">
+        <button class="chip" data-m="all">全部</button>
+        <button class="chip base" data-m="base">煞車點 Base Case</button>
+        <button class="chip rec" data-m="rec">遞迴步驟 Recursive</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-h">f(6) 遞迴分支樹<span class="sub">點節點或左邊程式碼，對應位置會亮起</span></div>
+      <div class="tree-wrap"><svg id="tree" role="img" aria-label="f(6) 遞迴呼叫樹"></svg></div>
+      <div class="facts" id="facts"></div>
+    </div>
+  </div>
+  <div class="bubble-row">
+    <div class="narrator">你的口頭解釋</div>
+    <div class="bubble" id="bub1"></div>
+  </div>
+  <div class="tpl"><b>口頭模板（拿到自己的程式碼後，照著填空講）</b>
+    <ol>
+      <li>第 <span class="blank"></span> 行是煞車點：當 n ＝ <span class="blank"></span> 時，直接回傳 <span class="blank"></span>，不再呼叫自己。</li>
+      <li>第 <span class="blank"></span> 行是遞迴步驟：f(n) 會呼叫 <span class="blank"></span> 和 <span class="blank"></span>，把結果 <span class="blank"></span> 之後回傳。</li>
+      <li>對到我的圖：最上面是 f(<span class="blank"></span>)，每往下一層 n 會 <span class="blank"></span>，碰到 <span class="blank"></span> 就停下來，答案再一層層往上交回去。</li>
+    </ol>
+  </div>
+</section>
+
+<!-- ===== 第二章 ===== -->
+<style>
+.draw{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;max-width:820px;margin:0 auto}
+.quick{max-width:560px}
+@media(min-width:700px){.quick{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.wheel-box{display:flex;flex-direction:column;align-items:center;gap:12px}
+.wheel-area{position:relative;width:min(320px,82vw);aspect-ratio:1}
+.wheel{width:100%;height:100%;border-radius:50%;overflow:hidden;transition:transform 4.2s cubic-bezier(.15,.75,.12,1);will-change:transform}
+.wheel svg{width:100%;height:100%;display:block}
+.pointer{position:absolute;left:50%;top:-6px;transform:translateX(-50%);width:0;height:0;border-left:15px solid transparent;border-right:15px solid transparent;border-top:28px solid var(--o);filter:drop-shadow(0 2px 2px rgba(0,0,0,.2));z-index:2}
+.spin{background:var(--o);color:#fff;border:0;border-radius:10px;padding:0 26px;min-height:46px;font-size:16px;font-weight:800}
+.spin:disabled{opacity:.55;cursor:wait}
+.quick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;width:100%}
+.quick button{border:1px solid var(--line);background:var(--card);border-radius:8px;min-height:44px;font-size:14px;padding:4px 8px}
+.quick button.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.qcard .qh{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;padding:14px 16px 10px;border-bottom:1px solid var(--line)}
+.qcard .qh h4{margin:0;font-size:22px;font-weight:900}
+.qcard .qh span{font-size:13px;color:var(--muted)}
+.qb{padding:12px 16px 16px;display:grid;gap:16px}
+.qb h5{margin:0 0 6px;font-size:14px;color:var(--muted);font-weight:700}
+.qb p{margin:0}
+.io{display:flex;flex-wrap:wrap;gap:6px}
+.io span{font:13.5px var(--mono);background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:3px 9px}
+.io span b{color:var(--b)}
+.pbox{border:1px solid color-mix(in srgb,var(--b) 40%,var(--line));border-radius:8px;overflow:hidden}
+.pbox .ph{display:flex;align-items:center;gap:8px;padding:6px 8px 6px 12px;background:var(--bt);font-size:13.5px;font-weight:700}
+.copy{margin-left:auto;border:0;background:var(--b);color:#fff;border-radius:6px;padding:0 14px;min-height:36px;font-size:14px;font-weight:700;transition:background .2s}
+.copy.ok{background:var(--g)}
+.gem{padding:6px 12px;font-size:14px;font-weight:700;color:var(--r);background:var(--rt);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.gem a,.qb p a{color:inherit;overflow-wrap:anywhere}
+.qb p a{color:var(--b)}
+.pbox pre{margin:0;padding:12px;white-space:pre-wrap;font:14px/1.7 var(--mono);background:var(--card)}
+.ta{border:1px solid color-mix(in srgb,var(--r) 35%,var(--line));background:var(--rt);border-radius:8px;padding:12px 14px}
+.ta h5{color:var(--r)}
+.ta ul{margin:8px 0 0;padding-left:20px;font-size:14.5px}
+.ta li{margin:3px 0}
+details.tq{margin-top:10px;border-top:1px dashed color-mix(in srgb,var(--r) 35%,var(--line));padding-top:8px}
+details.tq summary{cursor:pointer;font-size:14px;font-weight:700;min-height:32px;display:flex;align-items:center}
+.empty-q{padding:40px 20px;text-align:center;color:var(--muted)}
+.qcard.pop{animation:pop .4s ease}
+</style>
+<section class="panel" id="panel-2">
+  <h2>命運輪盤：4 題抽 1 題</h2>
+  <p class="lead">轉一次輪盤，停在哪一題就做哪一題。助教或同學想先看題目，可以直接點下面四個按鈕切換。</p>
+  <div class="draw">
+    <div class="wheel-box">
+      <div class="wheel-area">
+        <div class="pointer" aria-hidden="true"></div>
+        <div class="wheel" id="wheel"><svg viewBox="0 0 300 300" id="wheelSvg" aria-hidden="true"></svg></div>
+      </div>
+      <button class="spin" id="spin">轉動輪盤</button>
+      <div class="quick" id="quick"></div>
+    </div>
+    <div>
+      <div class="card qcard" id="qcard"><div class="empty-q">還沒抽籤。轉動輪盤，或用上方四個按鈕直接檢視題目。</div></div>
+      <div class="bubble-row">
+        <div class="narrator">你的口頭解釋</div>
+        <div class="bubble" id="bub2">抽到題目後，這裡會出現這一題的口頭解釋模板，照著填空講給助教聽。</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<script>
+{
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+
+/* ---------- 題庫 ---------- */
+const Q = [
+  { name: "任務一：爬樓梯", short: "爬樓梯", src: "114_1 作業第 1 題",
+    desc: "想像你正在爬一個有 <code>n</code> 階的樓梯，每一步可以選擇走 <b>1 階</b>、<b>2 階</b>或 <b>3 階</b>。請計算爬上這 <code>n</code> 階樓梯，總共有多少種不同的走法（輸入 <code>1 &lt; n &lt; 30</code>）。",
+    io: [["n = 2", "2"], ["n = 6", "24"], ["n = 8", "81"], ["n = 10", "274"]],
+    prompt: "請用 C 語言寫一個遞迴函數（嚴格禁止使用任何迴圈 for/while 或陣列/DP）解決以下問題：爬一個有 n 階的樓梯，每一步可以走 1 階、2 階或 3 階，輸入整數 n (1 < n < 30)，計算並印出爬上這 n 階樓梯共有多少種不同的走法。注意：請只給我完整的 C 語言程式碼，絕對不要給任何文字解釋、不要寫流程圖、也不要在程式碼裡加註解。",
+    tpl: ["第 ＿ 行是煞車點：當 n ＝ ＿ 時回傳 ＿。AI 如果寫了好幾行煞車點，我要每一行都說明為什麼停得住。", "第 ＿ 行是遞迴步驟：最後一步可能走 1、2 或 3 階，所以 f(n) 會呼叫 f(n-1)、f(n-2)、f(n-3)，再把三個結果相加。", "所以我的圖每一層分成 3 岔。助教給 n ＝ ＿，最上面是 f(＿)，最底下的葉子都是煞車點。"],
+    shape: "樹狀，每個節點分 3 岔：f(n-1)、f(n-2)、f(n-3)。",
+    ask: ["AI 的煞車點常常不只一行（例如 n==1、n==2、n==3 各一行，或 n==0 回傳 1、n&lt;0 回傳 0），請學生逐行說明為什麼這樣停得住。",
+          "建議現場指定 n = 4 或 5；n 再大，三岔樹會畫不完。",
+          "追問：同一個 f(2) 在圖上出現幾次？這代表電腦做了什麼重複的事？"] },
+  { name: "任務二：河內塔", short: "河內塔", src: "114_1 作業第 2 題",
+    desc: "有三根柱子（A、B、C）以及 <code>N</code> 個大小不一的圓盤，最初由大到小堆疊在 A 柱。目標是把所有圓盤從 A 柱移到 C 柱。規則：一次只能移一個圓盤、大圓盤不能放在小圓盤上、B 柱可當輔助柱。請計算所需的<b>最少移動步數</b>（輸入正整數 <code>N</code>）。<br>如果不知道什麼是河內塔，可以到這個線上平台玩玩看：<a href=\"https://www.novelgames.com/zh-HK/tower/\" target=\"_blank\" rel=\"noopener\">https://www.novelgames.com/zh-HK/tower/</a>",
+    io: [["N = 1", "1 step(s)"], ["N = 2", "3 step(s)"], ["N = 3", "7 step(s)"], ["N = 4", "15 step(s)"], ["N = 5", "31 step(s)"]],
+    prompt: "請用 C 語言寫一個遞迴函數（嚴格禁止使用任何迴圈 for/while 或數學公式 pow）解決以下問題：經典河內塔問題，輸入圓盤數量 N（正整數），計算並印出將 N 個圓盤從 A 柱移到 C 柱所需的最少移動步數。注意：請只給我完整的 C 語言程式碼，絕對不要給任何文字解釋、不要寫流程圖、也不要在程式碼裡加註解。",
+    tpl: ["第 ＿ 行是煞車點：當 N ＝ ＿ 時，只要搬 ＿ 步。", "第 ＿ 行是遞迴步驟：先把上面 N-1 個搬到 B，再把最大的搬到 C，最後把 N-1 個搬到 C，所以步數是 ＿。", "我的圖是 ＿（一條直線／二元樹），因為這一行呼叫自己 ＿ 次。"],
+    shape: "看 AI 怎麼寫：<code>2 * h(n-1) + 1</code> 是一條直線；<code>h(n-1) + 1 + h(n-1)</code> 是二元樹。",
+    ask: ["先確認學生的圖跟程式碼是同一種寫法（直線或二元樹），兩種都對，但畫錯形狀就代表沒看懂程式。",
+          "建議現場指定 N = 3 或 4。",
+          "追問：「+ 1」那一步對應到真實搬圓盤的哪一個動作？"] },
+  { name: "任務三：光之水晶", short: "光之水晶", src: "114_1 作業第 4 題",
+    desc: "有一種「光之水晶」，第 <code>n</code> 代的水晶數量 <code>f(n)</code> 等於 <code>1.3</code> 乘以前一代數量 <code>f(n-1)</code> 的平方。第 0 代為種子 <code>f(0) = 2</code>。請計算第 <code>n</code> 代的水晶總數量 <code>f(n)</code>（測試範圍 <code>0 ≤ n ≤ 5</code>，顯示到小數點後 6 位）。",
+    io: [["n = 0", "2.000000"], ["n = 1", "5.200000"], ["n = 2", "35.152000"], ["n = 3", "1606.362035"], ["n = 4", "3354518.684571"]],
+    prompt: "請用 C 語言寫一個遞迴函數（嚴格禁止使用任何迴圈 for/while）解決以下問題：定義數列 f(0) = 2，當 n >= 1 時，f(n) = 1.3 * f(n-1) * f(n-1)。輸入非負整數 n (0 <= n <= 5)，計算並印出 f(n) 的值（顯示到小數點後 6 位）。注意：請只給我完整的 C 語言程式碼，絕對不要給任何文字解釋、不要寫流程圖、也不要在程式碼裡加註解。",
+    tpl: ["第 ＿ 行是煞車點：當 n ＝ 0 時回傳 ＿。", "第 ＿ 行是遞迴步驟：f(n) ＝ 1.3 × f(n-1) × f(n-1)，這一行呼叫自己 ＿ 次。", "所以我的圖是 ＿。助教給 n ＝ ＿，最底下會有 ＿ 個 f(0)。"],
+    shape: "如果程式寫 <code>1.3 * f(n-1) * f(n-1)</code>，每層呼叫自己兩次，是二元樹；先把 f(n-1) 存進變數再相乘，才是一條直線。",
+    ask: ["這題最好抓：很多學生會畫成一條直線，但 AI 的程式其實每層呼叫兩次。請學生對著那一行數一數 f( 出現幾次。",
+          "建議現場指定 n = 3（二元樹 8 個葉子）。",
+          "追問：如果改成先存變數，答案會變嗎？呼叫次數會變嗎？"] },
+  { name: "任務四：數字正印倒印", short: "數字正印倒印", src: "數字處理",
+    desc: "輸入一個正整數（例如 <code>1234</code>），<b>不能使用陣列或字串</b>，請用遞迴函數把它的每一位數<b>正著印出（1 2 3 4）</b>，或<b>倒著印出（4 3 2 1）</b>。要正著還是倒著，現場由助教指定。",
+    io: [["1234 正著", "1 2 3 4"], ["1234 倒著", "4 3 2 1"]],
+    prompt: "請用 C 語言寫一個遞迴函數（嚴格禁止使用任何迴圈 for/while、陣列或字串）解決以下問題：輸入一個正整數（例如 1234），寫兩個遞迴函數，一個負責把每一位數「正著印出（1 2 3 4）」，另一個負責「倒著印出（4 3 2 1）」。注意：請只給我完整的 C 語言程式碼，絕對不要給任何文字解釋、不要寫流程圖、也不要在程式碼裡加註解。",
+    tpl: ["第 ＿ 行是煞車點：當數字 ＿ 時就停，不再呼叫自己。", "第 ＿ 行是遞迴步驟：用 ＿ 10 把數字變短，用 ＿ 10 取出個位數。", "我的圖是一條直線。正著印時 printf 放在遞迴呼叫的 ＿，倒著印時放在 ＿，所以順序剛好相反。"],
+    shape: "一條直線：1234 → 123 → 12 → 1，每層用 <code>/ 10</code> 往下、<code>% 10</code> 取出個位數。",
+    ask: ["兩個函數的差別只在 printf 放在遞迴呼叫的前面還是後面，請學生指出是哪一行。",
+          "建議現場指定一個 3～4 位數，可以故意給中間有 0 的數字（例如 507）。",
+          "追問：在圖上標出 printf 是在「往下走」還是「往回走」時執行。"] }
+];
+
+/* ---------- 導覽 ---------- */
+const CH = [
+  { tab: "1", name: "第一章｜評量方式與費波那契示範", items: [["作業四步驟", "steps"], ["示範：f(6) 遞迴樹", "demo"]] },
+  { tab: "2", name: "第二章｜命運輪盤抽考", items: Q.map((q, i) => [q.name, "q" + i]) }
+];
+let tab = "1", cur = -1;
+function setSide(open) {
+  $("#sidebar").classList.toggle("open", open); $("#scrim").classList.toggle("open", open);
+  const h = $("#hamb"); h.classList.toggle("open", open); h.setAttribute("aria-expanded", open);
+  h.setAttribute("aria-label", open ? "收合導覽選單" : "開啟導覽選單"); $("#sidebar").setAttribute("aria-hidden", !open);
+}
+function renderNav() {
+  $("#sbNav").innerHTML = CH.map(c => `<button class="sb-ch ${tab === c.tab ? "on" : ""}" data-tab="${c.tab}">${c.name}</button>` +
+    c.items.map(([n, k]) => `<button class="sb-item ${tab === "2" && k === "q" + cur ? "on" : ""}" data-tab="${c.tab}" data-k="${k}">${n}</button>`).join("")).join("");
+}
+function goTab(t) {
+  tab = t;
+  $$(".panel").forEach(p => p.classList.toggle("active", p.id === "panel-" + t));
+  if (t !== "1") stopAuto();
+  renderNav(); save();
+}
+$("#hamb").addEventListener("click", () => setSide(!$("#sidebar").classList.contains("open")));
+$("#scrim").addEventListener("click", () => setSide(false));
+$("#sbNav").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  goTab(b.dataset.tab); setSide(false);
+  const k = b.dataset.k;
+  if (k && k[0] === "q") { showQ(+k.slice(1), false); window.scrollTo({ top: 0, behavior: "smooth" }); }
+  else if (k) requestAnimationFrame(() => document.getElementById(k).scrollIntoView({ behavior: "smooth" }));
+  else window.scrollTo({ top: 0, behavior: "smooth" });
+});
+
+/* ---------- 第一章：程式碼 ---------- */
+const CODE = [
+  `<span class="t">int</span> <span class="fn">fibonacci</span>(<span class="t">int</span> n) {`,
+  `    <span class="c">// 初始條件 (Base Cases)</span>`,
+  `    <span class="k">if</span> (n == <span class="nm">0</span>) <span class="k">return</span> <span class="nm">0</span>; <span class="c">// F(0) = 0</span>`,
+  `    <span class="k">if</span> (n == <span class="nm">1</span>) <span class="k">return</span> <span class="nm">1</span>; <span class="c">// F(1) = 1</span>`,
+  `    <span class="c">// 遞迴步驟: F(n) = F(n-1) + F(n-2)</span>`,
+  `    <span class="k">return</span> <span class="fn">fibonacci</span>(n - <span class="nm">1</span>) + <span class="fn">fibonacci</span>(n - <span class="nm">2</span>);`,
+  `}`
+];
+const LMODE = ["all", "base", "base0", "base1", "rec", "rec", "all"];
+$("#code").innerHTML = CODE.map((h, i) => `<button class="ln" role="listitem" data-i="${i}"><span class="no">${i + 1}</span><span class="src">${h}</span></button>`).join("");
+
+/* ---------- 第一章：樹 ---------- */
+const N = [];
+let leafX = 0;
+function build(n, d, p) {
+  const id = N.length, nd = { id, n, d, p, kids: [] }; N.push(nd);
+  if (n >= 2) { nd.kids = [build(n - 1, d + 1, id), build(n - 2, d + 1, id)]; nd.x = (N[nd.kids[0]].x + N[nd.kids[1]].x) / 2; nd.v = N[nd.kids[0]].v + N[nd.kids[1]].v; }
+  else { nd.x = leafX++; nd.v = n; }
+  return id;
+}
+build(6, 0, -1);
+const GX = 64, GY = 74, PX = 36, PY = 26, maxD = Math.max(...N.map(n => n.d));
+const W = PX * 2 + (leafX - 1) * GX, H = PY * 2 + maxD * GY + 16;
+const X = nd => PX + nd.x * GX, Y = nd => PY + nd.d * GY;
+const svg = $("#tree");
+svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+svg.innerHTML =
+  N.filter(nd => nd.p >= 0).map(nd => { const p = N[nd.p];
+    return `<path class="e" id="e${nd.id}" d="M${X(p)} ${Y(p) + 19} C${X(p)} ${Y(p) + 44},${X(nd)} ${Y(nd) - 44},${X(nd)} ${Y(nd) - 19}"/>`; }).join("") +
+  N.map(nd => `<g class="nd ${nd.n < 2 ? "leaf" : ""}" id="n${nd.id}" data-id="${nd.id}" tabindex="0" role="button" aria-label="f(${nd.n})">
+     <rect x="${X(nd) - 27}" y="${Y(nd) - 19}" width="54" height="38" rx="7"/>
+     <text x="${X(nd)}" y="${Y(nd) - 2}">f(${nd.n})</text>
+     <text class="v" x="${X(nd)}" y="${Y(nd) + 13}" id="v${nd.id}">= ${nd.v}</text></g>`).join("");
+const cnt = k => N.filter(n => n.n === k).length;
+$("#facts").innerHTML = `<span>總共呼叫 <b>${N.length}</b> 次</span><span>煞車點（葉子）<b>${N.filter(n => n.n < 2).length}</b> 個</span><span>f(2) 被重複算了 <b>${cnt(2)}</b> 次</span><span>答案 f(6) = <b>${N[0].v}</b></span>`;
+
+/* ---------- 第一章：高亮與逐步執行 ---------- */
+const EV = [];
+(function walk(id) { EV.push({ t: "call", id }); N[id].kids.forEach(walk); EV.push({ t: "ret", id }); })(0);
+let step = -1, timer = null;
+const bub1 = $("#bub1");
+function say(el, html) { el.innerHTML = html; el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop"); }
+function clearHL() {
+  $$("#tree .nd,#tree .e").forEach(e => e.classList.remove("dim", "hot-base", "hot-rec", "stack", "cur", "done"));
+  $$("#tree .v").forEach(v => v.style.visibility = "");
+  $$(".ln").forEach(l => l.classList.remove("hl-base", "hl-rec", "hl-run"));
+  $$(".chip").forEach(c => c.classList.remove("on"));
+}
+function mode(m) {
+  stopAuto(); step = -1; clearHL(); updCtrl();
+  const chip = m.startsWith("base") ? "base" : m;
+  $(`.chip[data-m="${chip}"]`).classList.add("on");
+  if (m === "all") { say(bub1, "我先講整個程式：第 3、4 行是<span class=\"r\">煞車點</span>，n 等於 0 就回傳 0，n 等於 1 就回傳 1，不再呼叫自己；第 6 行是<span class=\"o\">遞迴步驟</span>，f(n) 會呼叫 f(n-1) 和 f(n-2)，把兩個結果相加之後回傳。對到我的圖：最上面是 f(6)，每往下一層 n 會減 1 或減 2，碰到 f(1) 或 f(0) 就停下來，答案再一層層往上交回去。"); return; }
+  if (m.startsWith("base")) {
+    const want = m === "base0" ? [0] : m === "base1" ? [1] : [0, 1];
+    $$(".ln").forEach((l, i) => { if ((i === 2 && want.includes(0)) || (i === 3 && want.includes(1)) || (i === 1 && want.length === 2)) l.classList.add("hl-base"); });
+    N.forEach(nd => { const g = $("#n" + nd.id); if (nd.n < 2 && want.includes(nd.n)) g.classList.add("hot-base"); else g.classList.add("dim"); });
+    $$("#tree .e").forEach(e => e.classList.add("dim"));
+    const c = N.filter(n => n.n < 2 && want.includes(n.n)).length;
+    say(bub1, want.length === 2
+      ? `第 3、4 行是<span class="r">煞車點</span>。n 等於 0 就回傳 0，n 等於 1 就回傳 1，不會再呼叫自己，所以它們都在樹的最底下，我的圖上一共有 <b>${c}</b> 個。`
+      : `第 ${want[0] === 0 ? 3 : 4} 行是<span class="r">煞車點</span>：當 n 等於 ${want[0]} 時直接回傳 ${want[0]}，不再往下。f(${want[0]}) 在圖上出現了 <b>${c}</b> 次，都是葉子。`);
+  } else {
+    $$(".ln").forEach((l, i) => { if (i === 4 || i === 5) l.classList.add("hl-rec"); });
+    N.forEach(nd => { const g = $("#n" + nd.id); if (nd.n >= 2) g.classList.add("hot-rec"); else g.classList.add("dim"); });
+    $$("#tree .e").forEach(e => e.classList.add("hot-rec"));
+    say(bub1, `第 6 行是<span class="o">遞迴步驟</span>：只要 n 大於等於 2，就呼叫 fibonacci(n-1) 和 fibonacci(n-2) 再相加，所以每個橘框都往下分兩岔。我的圖上有 <b>${N.filter(n => n.n >= 2).length}</b> 個節點在做這件事。`);
+  }
+}
+function render() {
+  clearHL();
+  if (step < 0) { updCtrl(); return; }
+  const e = EV[step], nd = N[e.id];
+  const called = new Set(), ret = new Set();
+  for (let i = 0; i <= step; i++) (EV[i].t === "call" ? called : ret).add(EV[i].id);
+  N.forEach(x => {
+    const g = $("#n" + x.id), ed = $("#e" + x.id);
+    if (!called.has(x.id)) { g.classList.add("dim"); ed && ed.classList.add("dim"); $("#v" + x.id).style.visibility = "hidden"; }
+    else if (ret.has(x.id)) g.classList.add("done");
+    else { g.classList.add("stack"); $("#v" + x.id).style.visibility = "hidden"; }
+  });
+  $("#n" + nd.id).classList.add("cur");
+  if (e.t === "call" && nd.n >= 2) { $$(".ln")[5].classList.add("hl-run"); }
+  else if (nd.n < 2) $$(".ln")[nd.n === 0 ? 2 : 3].classList.add("hl-run");
+  else $$(".ln")[5].classList.add("hl-run");
+  const par = nd.p >= 0 ? `f(${N[nd.p].n})` : "";
+  let m;
+  if (e.t === "call") m = nd.n >= 2
+    ? `現在執行 f(${nd.n})。n 不是 0 也不是 1，所以跑到第 6 行，<span class="o">先呼叫 f(${nd.n - 1})</span>，等它回來再呼叫 f(${nd.n - 2})。`
+    : `現在 n 等於 ${nd.n}，符合第 ${nd.n === 0 ? 3 : 4} 行的<span class="r">煞車點</span>，直接回傳 ${nd.n}，不會再往下呼叫。`;
+  else if (nd.n >= 2) { const [a, b] = nd.kids.map(k => N[k].v);
+    m = nd.p < 0 ? `最後 f(6) 拿到 f(5) 的 ${a} 和 f(4) 的 ${b}，加起來是 ${nd.v}。<span class="g">所以 f(6) = ${nd.v}，這就是答案。</span>`
+                 : `f(${nd.n}) 的兩個呼叫都回來了，${a} 加 ${b} 等於 <b>${nd.v}</b>，所以 f(${nd.n}) 回傳 ${nd.v} 給上一層的 ${par}。`; }
+  else m = `f(${nd.n}) 回傳 ${nd.v}，回到上一層的 ${par}。`;
+  say(bub1, m); updCtrl();
+}
+function updCtrl() {
+  $("#bPrev").disabled = step < 0; $("#bNext").disabled = step >= EV.length - 1;
+  $("#cnt").textContent = step < 0 ? "全覽" : `第 ${step + 1}／${EV.length} 步`;
+  $("#bar").style.width = step < 0 ? "0" : ((step + 1) / EV.length * 100) + "%";
+  $("#bAuto").textContent = timer ? "暫停" : "自動";
+}
+function next() { if (step < EV.length - 1) { step++; render(); } else stopAuto(); }
+function prev() { if (step >= 0) { step--; step < 0 ? mode("all") : render(); } }
+function stopAuto() { if (timer) { clearInterval(timer); timer = null; updCtrl(); } }
+$("#bNext").addEventListener("click", () => { stopAuto(); next(); });
+$("#bPrev").addEventListener("click", () => { stopAuto(); prev(); });
+$("#bReset").addEventListener("click", () => mode("all"));
+$("#bAuto").addEventListener("click", () => {
+  if (timer) return stopAuto();
+  if (step >= EV.length - 1) step = -1;
+  next(); timer = setInterval(next, 1100); updCtrl();
+});
+$("#code").addEventListener("click", e => { const l = e.target.closest(".ln"); if (l) mode(LMODE[+l.dataset.i]); });
+$$(".chip").forEach(c => c.addEventListener("click", () => mode(c.dataset.m)));
+function nodeInfo(id) {
+  stopAuto(); step = -1; clearHL(); updCtrl();
+  const nd = N[id], g = $("#n" + id);
+  N.forEach(x => { if (x.id !== id && x.p !== id && x.id !== nd.p) $("#n" + x.id).classList.add("dim"); });
+  $$("#tree .e").forEach(e => e.classList.add("dim"));
+  if (nd.n < 2) { g.classList.add("hot-base"); $$(".ln")[nd.n === 0 ? 2 : 3].classList.add("hl-base");
+    say(bub1, `這個 f(${nd.n}) 對應第 ${nd.n === 0 ? 3 : 4} 行的<span class="r">煞車點</span>，直接回傳 ${nd.n} 給上一層的 f(${N[nd.p].n})。`); }
+  else { g.classList.add("hot-rec"); nd.kids.forEach(k => { $("#e" + k).classList.remove("dim"); $("#e" + k).classList.add("hot-rec"); });
+    $$(".ln")[5].classList.add("hl-rec");
+    say(bub1, `這個 f(${nd.n}) 對應第 6 行：它<span class="o">呼叫</span> f(${nd.n - 1}) 和 f(${nd.n - 2})，等兩個都回來後相加，${N[nd.kids[0]].v} 加 ${N[nd.kids[1]].v} 等於 <b>${nd.v}</b>。`); }
+}
+svg.addEventListener("click", e => { const g = e.target.closest(".nd"); if (g) nodeInfo(+g.dataset.id); });
+svg.addEventListener("keydown", e => { const g = e.target.closest(".nd"); if (g && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); nodeInfo(+g.dataset.id); } });
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") setSide(false);
+  if (tab !== "1" || /INPUT|TEXTAREA/.test(document.activeElement.tagName)) return;
+  if (e.key === "ArrowRight") { stopAuto(); next(); }
+  if (e.key === "ArrowLeft") { stopAuto(); prev(); }
+});
+mode("all");
+say(bub1, "我先講整個程式：第 3、4 行是<span class=\"r\">煞車點</span>，n 等於 0 就回傳 0，n 等於 1 就回傳 1，不再呼叫自己；第 6 行是<span class=\"o\">遞迴步驟</span>，f(n) 會呼叫 f(n-1) 和 f(n-2)，把兩個結果相加之後回傳。對到我的圖：最上面是 f(6)，每往下一層 n 會減 1 或減 2，碰到 f(1) 或 f(0) 就停下來，答案再一層層往上交回去。");
+
+/* ---------- 第二章：輪盤 ---------- */
+const COLORS = ["#3B82F6", "#1E293B", "#60A5FA", "#334155"];
+const cx = 150, cy = 150, R = 144;
+const pt = (a, r) => [cx + r * Math.sin(a * Math.PI / 180), cy - r * Math.cos(a * Math.PI / 180)];
+$("#wheelSvg").innerHTML = Q.map((q, i) => {
+  const a0 = i * 90, a1 = a0 + 90, [x0, y0] = pt(a0, R), [x1, y1] = pt(a1, R), mid = a0 + 45, [tx, ty] = pt(mid, 88);
+  const nums = ["一", "二", "三", "四"];
+  return `<path d="M${cx} ${cy} L${x0} ${y0} A${R} ${R} 0 0 1 ${x1} ${y1} Z" fill="${COLORS[i]}" stroke="#fff" stroke-width="3"/>
+    <g transform="rotate(${mid > 90 && mid < 270 ? mid + 180 : mid} ${tx} ${ty})"><text x="${tx}" y="${ty - 6}" text-anchor="middle" fill="#fff" font-size="13" font-weight="700" opacity=".8">任務${nums[i]}</text>
+    <text x="${tx}" y="${ty + 13}" text-anchor="middle" fill="#fff" font-size="${q.short.length > 4 ? 14 : 17}" font-weight="900">${q.short}</text></g>`;
+}).join("") + `<circle cx="150" cy="150" r="146" fill="none" stroke="#F97316" stroke-width="3"/><circle cx="150" cy="150" r="20" fill="#fff" stroke="#F97316" stroke-width="3"/><circle cx="150" cy="150" r="6" fill="#F97316"/>`;
+$("#quick").innerHTML = Q.map((q, i) => `<button data-q="${i}">${q.name}</button>`).join("");
+let rot = -45, spinning = false;
+$("#wheel").style.transform = "rotate(-45deg)";
+$("#spin").addEventListener("click", () => {
+  if (spinning) return;
+  spinning = true; $("#spin").disabled = true; $("#spin").textContent = "命運轉動中…";
+  const pick = Math.floor(Math.random() * 4), jitter = Math.random() * 60 - 30;
+  const target = 360 - (pick * 90 + 45) + jitter;
+  const base = rot - (rot % 360);
+  rot = base + 360 * 6 + ((target % 360) + 360) % 360;
+  const wheel = $("#wheel");
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  wheel.style.transform = `rotate(${rot}deg)`;
+  say($("#bub2"), "輪盤轉動中……");
+  setTimeout(() => {
+    spinning = false; $("#spin").disabled = false; $("#spin").textContent = "再轉一次";
+    showQ(pick, true);
+  }, reduce ? 50 : 4300);
+});
+$("#quick").addEventListener("click", e => { const b = e.target.closest("button"); if (b) showQ(+b.dataset.q, false); });
+
+function showQ(i, fromSpin) {
+  cur = i; const q = Q[i];
+  $$("#quick button").forEach((b, k) => b.classList.toggle("on", k === i));
+  const box = $("#qcard");
+  box.innerHTML = `<div class="qh"><h4>${q.name}</h4><span>${q.src}</span></div>
+  <div class="qb">
+    <div><h5>題目說明</h5><p>${q.desc}</p></div>
+    <div><h5>範例輸出</h5><div class="io">${q.io.map(([a, b]) => `<span>${a} → <b>${b}</b></span>`).join("")}</div></div>
+    <div class="pbox"><div class="ph">給 AI 的專屬 Prompt<button class="copy" id="copyBtn">一鍵複製</button></div><div class="gem">請用 <a href="https://gemini.google.com/" target="_blank" rel="noopener">Gemini</a> 的訪客模式（勿登入你的 AI）</div><pre id="ptext">${q.prompt.replace(/</g, "&lt;")}</pre></div>
+    <div class="ta"><h5>助教 Code Review 提醒</h5>
+      <p>複製上方 Prompt 拿到程式碼後，請在紙上或白板畫出本題的遞迴呼叫流程圖（助教會現場指定一個 <code>n</code> 值），並指出程式碼中哪一行負責停止（Base Case）、哪一行負責往下呼叫自己（Recursive Case）。</p>
+      <details class="tq"><summary>助教看這裡：圖的形狀與追問</summary>
+        <ul><li><b>預期形狀：</b>${q.shape}</li>${q.ask.map(a => `<li>${a}</li>`).join("")}</ul>
+      </details>
+    </div>
+  </div>`;
+  box.classList.remove("pop"); void box.offsetWidth; box.classList.add("pop");
+  $("#copyBtn").addEventListener("click", () => copy(q.prompt, $("#copyBtn")));
+  say($("#bub2"), (fromSpin ? `我抽到的是<span class="o">${q.name}</span>。` : `以<b>${q.name}</b>為例：`) +
+    `<ol>${q.tpl.map(t => `<li>${t.replace(/＿/g, '<span class="blank"></span>')}</li>`).join("")}</ol>`);
+  renderNav(); save();
+}
+async function copy(text, btn) {
+  let ok = false;
+  try { await navigator.clipboard.writeText(text); ok = true; } catch (e) {
+    const t = document.createElement("textarea"); t.value = text; t.style.position = "fixed"; t.style.opacity = "0";
+    document.body.appendChild(t); t.select();
+    try { ok = document.execCommand("copy"); } catch (e2) { ok = false; }
+    t.remove();
+  }
+  if (ok) { btn.textContent = "已複製 Prompt！"; btn.classList.add("ok"); }
+  else { const r = document.createRange(); r.selectNodeContents($("#ptext")); const s = getSelection(); s.removeAllRanges(); s.addRange(r); btn.textContent = "已選取，請按 Ctrl+C"; }
+  setTimeout(() => { btn.textContent = "一鍵複製"; btn.classList.remove("ok"); }, 2000);
+}
+
+/* ---------- 狀態保留 ---------- */
+function save() { try { window.claude?.hot?.snapshot(() => ({ tab, cur })); } catch (e) {} }
+function start(d) { if (d && d.tab) goTab(d.tab); if (d && d.cur >= 0) showQ(d.cur, false); renderNav(); }
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>
